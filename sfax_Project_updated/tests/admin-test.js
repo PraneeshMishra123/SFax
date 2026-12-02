@@ -18,10 +18,11 @@ const gSrv = http.createServer((q, r) => { let d = ''; q.on('data', c => d += c)
 (async () => {
   await new Promise(r => mailSrv.listen(0, r)); await new Promise(r => gSrv.listen(0, r));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfax-adm-')), PORT = 4833, BASE = 'http://localhost:' + PORT;
-  const srv = spawn('node', ['server.js'], { cwd: root, stdio: 'ignore', env: { ...process.env, PORT, DATA_FILE: path.join(dir, 'd.json'), UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', SESSION_SECRET: 'adm-test-secret-0123456789abcdef', ADMIN_TOKEN: 'owner-token-xyz', MAIL_FROM: 'noreply@x.com', BREVO_API_KEY: 'k', MAIL_API_URL: 'http://localhost:' + mailSrv.address().port, GOOGLE_CLIENT_ID: 'cid-123', GOOGLE_CLIENT_SECRET: 'sec', SITE_URL: BASE, GOOGLE_TOKEN_URL: 'http://localhost:' + gSrv.address().port } });
+  const srv = spawn('node', ['server.js'], { cwd: root, stdio: 'ignore', env: { ...process.env, PORT, DATA_FILE: path.join(dir, 'd.json'), UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', SESSION_SECRET: 'adm-test-secret-0123456789abcdef', ADMIN_TOKEN: 'owner-token-xyz', MAIL_FROM: 'noreply@x.com', BREVO_API_KEY: 'k', REQUIRE_LOGIN_CODE: '0', MAIL_API_URL: 'http://localhost:' + mailSrv.address().port, GOOGLE_CLIENT_ID: 'cid-123', GOOGLE_CLIENT_SECRET: 'sec', SITE_URL: BASE, GOOGLE_TOKEN_URL: 'http://localhost:' + gSrv.address().port } });
   await sleep(1500);
   const call = async (m, p, body, tok, extra) => { const r = await fetch(BASE + p, { method: m, redirect: 'manual', headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}), ...(extra || {}) }, body: body ? JSON.stringify(body) : undefined }); let j = {}; try { j = await r.clone().json(); } catch (e) {} return { s: r.status, j, r }; };
   const lastCode = (to) => { const m = [...mails].reverse().find(x => x.to === to); const c = m && m.text.match(/\b(\d{6})\b/); return c ? c[1] : ''; };
+  const signup = async (name, email, pw) => { const r = await call('POST', '/api/sender/register', { name, email, password: pw }); return r.j.need2fa ? call('POST', '/api/sender/register/verify', { email, code: lastCode(email) }) : r; };
   const TOK = { 'x-admin-token': 'owner-token-xyz' };
   try {
     // ---- setup: one admin account only
@@ -43,7 +44,7 @@ const gSrv = http.createServer((q, r) => { let d = ''; q.on('data', c => d += c)
     ok('the code works only once', (await call('POST', '/api/admin/verify', { code })).s === 401);
     ok('admin session can open the dashboard data', (await call('GET', '/api/admin/stats', null, AT)).s === 200);
     ok('no login = no admin data', (await call('GET', '/api/admin/stats')).s === 403);
-    ok('a normal user session cannot open admin data', (await (async () => { const r = await call('POST', '/api/sender/register', { name: 'Rahul', email: 'r@x.com', password: 'password-one' }); return call('GET', '/api/admin/stats', null, r.j.token); })()).s === 403);
+    ok('a normal user session cannot open admin data', (await (async () => { const r = await signup('Rahul', 'r@x.com', 'password-one'); return call('GET', '/api/admin/stats', null, r.j.token); })()).s === 403);
     ok('the owner ADMIN_TOKEN still works as a backup', (await call('GET', '/api/admin/stats', null, null, TOK)).s === 200);
     ok('escrow route is reachable with the token (404 = no backup for that PIN)', (await call('GET', '/api/admin/escrow/999999', null, null, TOK)).s === 404 && (await call('GET', '/api/admin/escrow/999999', null, AT)).s === 403);
     // ---- forgot admin password
@@ -71,21 +72,16 @@ const gSrv = http.createServer((q, r) => { let d = ''; q.on('data', c => d += c)
     // ---- change own account
     ok('changing the account needs the current password', (await call('POST', '/api/admin/account', { current: 'wrong', newPassword: 'another-pass-123' }, A2)).s === 403);
     // ---- users: login code by email
-    await call('POST', '/api/sender/register', { name: 'Priya', email: 'p@x.com', password: 'priya-pass-1' });
+    await signup('Priya', 'p@x.com', 'priya-pass-1');
     const pl = await call('POST', '/api/sender/login', { email: 'p@x.com', password: 'priya-pass-1' }); const PT = pl.j.token;
-    ok('sender login code is off by default', !!PT && (await call('GET', '/api/account/twofa', null, PT)).j.twofa === false);
-    ok('turning it on needs the password', (await call('POST', '/api/account/twofa', { enabled: true, password: 'bad' }, PT)).s === 403);
-    ok('sender turns the login code on', (await call('POST', '/api/account/twofa', { enabled: true, password: 'priya-pass-1' }, PT)).j.twofa === true);
     mails.length = 0; const pl2 = await call('POST', '/api/sender/login', { email: 'p@x.com', password: 'priya-pass-1' }); await sleep(100);
-    ok('with the code on, login waits for the emailed code', pl2.j.need2fa === true && !pl2.j.token);
-    const pc = lastCode('p@x.com');
-    ok('wrong login code refused', (await call('POST', '/api/login2fa', { role: 'sender', id: 'p@x.com', code: pc === '000000' ? '111111' : '000000' })).s === 401);
-    const pl3 = await call('POST', '/api/login2fa', { role: 'sender', id: 'p@x.com', code: pc }); ok('right login code gives the session', pl3.s === 200 && !!pl3.j.token && pl3.j.name === 'Priya');
-    // post office: website needs the code, the Print app does not
+    ok('sender login needs only the password (no emailed code)', pl2.s === 200 && !!pl2.j.token && !pl2.j.need2fa && !mails.some(m => /login code/.test(m.subject || '')));
+    await call('POST', '/api/account/twofa', { enabled: true, password: 'priya-pass-1' }, PT);
+    ok('the old login-code switch no longer changes anything', !!(await call('POST', '/api/sender/login', { email: 'p@x.com', password: 'priya-pass-1' })).j.token);
+    // post office: only the password too
     const pr = await call('POST', '/api/po/register', { code: '500016', password: 'po-password-1', email: 'po16@x.com' }); const POT = pr.j.token;
-    await call('POST', '/api/account/twofa', { enabled: true, password: 'po-password-1' }, POT);
-    ok('post office login on the website asks for the code', (await call('POST', '/api/po/login', { code: '500016', password: 'po-password-1' })).j.need2fa === true);
-    ok('the Print app can still login (its protection is the key on that computer)', !!(await call('POST', '/api/po/login', { code: '500016', password: 'po-password-1' }, null, { 'x-sfax-app': '1.0.3' })).j.token);
+    ok('post office login on the website needs only the password', !!(await call('POST', '/api/po/login', { code: '500016', password: 'po-password-1' })).j.token);
+    ok('the Print app can login too', !!(await call('POST', '/api/po/login', { code: '500016', password: 'po-password-1' }, null, { 'x-sfax-app': '1.0.3' })).j.token);
     // ---- help requests
     mails.length = 0;
     ok('help request needs who you are', (await call('POST', '/api/help', { role: 'po', id: '' })).s === 400);
@@ -99,14 +95,14 @@ const gSrv = http.createServer((q, r) => { let d = ''; q.on('data', c => d += c)
     ok('the generated password works', !!(await call('POST', '/api/po/login', { code: '500016', password: sp.j.password }, null, { 'x-sfax-app': '1.0.3' })).j.token);
     ok('admin can suspend an account', (await call('POST', '/api/admin/suspend', { role: 'sender', id: 'p@x.com', suspended: true }, A2)).s === 200);
     ok('a suspended account cannot login', (await call('POST', '/api/sender/login', { email: 'p@x.com', password: 'priya-pass-1' })).s === 403);
-    ok('a suspended account session stops working', (await call('GET', '/api/messages/mine', null, pl3.j.token)).s === 401);
+    ok('a suspended account session stops working', (await call('GET', '/api/messages/mine', null, pl2.j.token)).s === 401);
     ok('admin can enable it again', (await call('POST', '/api/admin/suspend', { role: 'sender', id: 'p@x.com', suspended: false }, A2)).s === 200 && (await call('POST', '/api/sender/login', { email: 'p@x.com', password: 'priya-pass-1' })).s === 200);
     ok('account list shows both kinds', (await call('GET', '/api/admin/accounts', null, A2)).j.senders.length === 2);
     ok('admin can delete an account', (await call('POST', '/api/admin/delete', { role: 'sender', id: 'r@x.com' }, A2)).s === 200 && (await call('GET', '/api/admin/accounts', null, A2)).j.senders.length === 1);
     // ---- website controls
     ok('admin sets a banner and maintenance', (await call('POST', '/api/admin/site', { banner: 'Holiday hours', maintenance: true, org: 'Trigun Robotics', phone: '123' }, A2)).s === 200);
     const si = (await call('GET', '/api/site-info')).j; ok('the public site shows the banner, maintenance and details', si.banner === 'Holiday hours' && si.maintenance === true && si.org === 'Trigun Robotics' && si.phone === '123' && si.google === true);
-    const tok = pl3.j.token;
+    const tok = pl2.j.token;
     ok('sending is refused while paused', (await call('POST', '/api/messages', { to: 'x', code: '500016', enc: {} }, tok)).s === 503);
     await call('POST', '/api/admin/site', { maintenance: false }, A2);
     // ---- Google sign-in (OpenID Connect)
@@ -125,7 +121,7 @@ const gSrv = http.createServer((q, r) => { let d = ''; q.on('data', c => d += c)
     ok('IIITDM logo is not on the website', (await fetch(BASE + '/assets/iiitdmk-logo.png')).status === 404);
     ok('other paths in assets are refused', (await fetch(BASE + '/assets/..%2Fserver.js')).status === 404 && (await fetch(BASE + '/assets/nothere.png')).status === 404);
     const ap = await (await fetch(BASE + '/admin')).text(); ok('admin page is served', ap.includes('SFAX ADMIN'));
-    const hp = await (await fetch(BASE + '/')).text(); ok('homepage shows the Trigun logo at the top and TriGun Robotics beside Scroll, no IIITDM logo', /class="tgl">TriGun Robotics/.test(hp) && /assets\/trigun-logo\.png/.test(hp) && !/iiitdmk/.test(hp));
+    const hp = await (await fetch(BASE + '/')).text(); ok('homepage shows the Trigun logo at the top and Trigun Robotics Private Limited at the bottom left, no IIITDM logo', /class="tgl">Trigun Robotics Private Limited/.test(hp) && /assets\/trigun-logo\.png/.test(hp) && !/iiitdmk/.test(hp));
   } catch (e) { fails++; console.log('ERROR', e && e.stack || e); }
   srv.kill(); mailSrv.close(); gSrv.close();
   console.log(fails ? fails + ' check(s) FAILED' : 'All checks passed'); process.exit(fails ? 1 : 0);

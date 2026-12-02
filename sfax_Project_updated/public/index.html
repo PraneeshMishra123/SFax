@@ -325,8 +325,69 @@ html.signed .guest{display:none!important}html:not(.signed) .member{display:none
 .tl li:before{content:"";position:absolute;left:4px;top:4px;width:14px;height:14px;border-radius:50%;background:#d9d6cf}.tl li.done:before{background:#2f9e4f}
 .tl li:after{content:"";position:absolute;left:10px;top:22px;bottom:-2px;width:2px;background:#e3e0d9}.tl li:last-child:after{display:none}
 @media(max-width:700px){.hlay{padding:0}.hpanel{border-radius:0}.hstats{grid-template-columns:repeat(2,1fr)}.hdet{inset:0;width:100%;border-radius:0}}
+.ctyped{margin-top:12px;padding:12px 14px;border-radius:12px;background:#f3f1ec;border:1px solid #e2ddd2}.ctyped small{display:block;color:var(--mut)}.ctyped b{display:block;font-size:1.2rem;letter-spacing:.16em;margin-top:2px}.ctyped b.none{font-size:1rem;letter-spacing:0;font-weight:500;color:var(--mut)}.ctyped em{display:block;font-style:normal;font-size:.82rem;margin-top:2px}.ctyped.ok{background:#e6f4ea;border-color:#a9d6b6}.ctyped.ok em{color:#1b6b30}.ctyped.bad{background:#fdeceb;border-color:#e6b8b2}.ctyped.bad b,.ctyped.bad em{color:#a8321f}.cwarn{margin-top:8px;padding:10px 14px;border-radius:12px;background:#fff4e5;border:1px solid #f0cf9a;font-size:.92rem;line-height:1.45}#poColl{font-size:1rem;font-weight:400;letter-spacing:0}#poColl .rt{font-size:1.25rem;font-weight:600}#poColl .okbox{font-size:1rem;line-height:1.6}.pnav span{white-space:nowrap}.pnav .btn{width:auto;flex:0 0 auto}.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;color:var(--mut);font-size:.9rem}.pnav .btn{padding:8px 14px;margin:0;border:1px solid var(--line)}.pnav .btn:disabled{opacity:.4}
 .mine{margin:16px 0 4px}.mine small{color:var(--mut)}.mtxt{white-space:pre-wrap;word-break:break-word;background:#f6f4ef;border-radius:12px;padding:12px 14px;margin:6px 0;max-height:220px;overflow:auto}.mmeta{color:var(--mut);font-size:.9rem;line-height:1.5}.pfk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:.88rem;color:var(--mut);cursor:pointer}.pfk input{margin-top:3px}
 .cpy{display:inline-block;margin-top:10px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:.88rem}.cpy:hover{background:#111;color:#fff;border-color:#111}
+
+/* ---- premium, layered sender space (left panel) ---- */
+.shell>.panel:first-child{background:#f5f1e9;position:relative;box-shadow:0 30px 60px -22px rgba(20,32,61,.35),0 0 0 1px rgba(20,32,61,.06)}
+.shell>.panel:first-child .rail{background:linear-gradient(180deg,#14203d,#0b1327);border-right:1px solid rgba(255,255,255,.06);position:relative;z-index:2}
+.shell>.panel:first-child .logo{border:1px solid #e0aab2;color:#e0aab2;background:rgba(224,170,178,.08);font:500 1.35rem "Cormorant Garamond",Georgia,serif}
+.shell>.panel:first-child .ri{color:rgba(247,241,228,.62);transition:background .2s,color .2s,transform .2s;display:grid;place-items:center}
+.shell>.panel:first-child .ri:hover{color:#f7f1e4;background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.shell>.panel:first-child .ri.on{background:rgba(224,170,178,.16);color:#e0aab2;box-shadow:inset 0 0 0 1px rgba(224,170,178,.35)}
+.shell>.panel:first-child .ri.out{color:rgba(247,241,228,.7);display:block}
+.list{position:relative;padding:0 20px}
+.list:before{content:"";position:absolute;left:0;right:0;top:0;height:214px;background:radial-gradient(circle at 88% -25%,rgba(224,170,178,.4),transparent 55%),repeating-linear-gradient(104deg,rgba(255,255,255,.035) 0 1px,transparent 1px 34px),linear-gradient(135deg,#1b2b52,#0b1327);z-index:0}
+.list>*{position:relative;z-index:1}
+#lt{font:500 2.2rem/1.1 "Cormorant Garamond",Georgia,serif!important;color:#f7f1e4;margin:30px 0 0;letter-spacing:.01em}
+#lt:before{content:"Your SFAX space";display:block;font:600 .64rem "Plus Jakarta Sans",sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#e0aab2;margin-bottom:8px}
+#lt:after{content:"";display:block;width:46px;height:1px;background:#e0aab2;margin-top:14px}
+.tabs{margin:22px 0 20px;padding:5px;border-radius:999px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);gap:4px}
+.tabs button{height:46px;border-radius:999px;color:rgba(247,241,228,.82);font-weight:600;font-size:.92rem;transition:background .25s,color .25s}
+.tabs button.on{background:linear-gradient(135deg,#f0c8ce,#e0aab2);color:#14203d;box-shadow:0 6px 18px rgba(224,170,178,.4)}
+.lb{gap:14px;padding:6px 4px 30px}
+.c{background:#fff;border:1px solid rgba(20,32,61,.07);border-radius:22px;padding:16px 18px;box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(20,32,61,.05),0 14px 30px -12px rgba(20,32,61,.16);transition:transform .25s,box-shadow .25s;animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.c:nth-child(2){animation-delay:.07s}.c:nth-child(3){animation-delay:.14s}.c:nth-child(4){animation-delay:.21s}.c:nth-child(n+5){animation-delay:.26s}
+.c:hover,.c:focus{transform:translateY(-3px);box-shadow:0 1px 0 #fff inset,0 4px 8px rgba(20,32,61,.06),0 22px 40px -14px rgba(20,32,61,.24);outline:none}
+.c.sel{background:#fff;cursor:default;border-color:rgba(224,170,178,.9);padding:0 0 16px;margin-bottom:28px;transform:none;box-shadow:0 0 0 1px rgba(224,170,178,.55),0 12px 0 -5px #fff,0 12px 0 -4px rgba(20,32,61,.1),0 24px 0 -11px #fff,0 24px 0 -10px rgba(20,32,61,.08),0 36px 54px -10px rgba(20,32,61,.28)}
+.c.sel>*:not(.chd){margin-left:20px;margin-right:20px}
+.chd{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:21px 21px 0 0;background:linear-gradient(135deg,#14203d,#22346a);color:#f7f1e4}
+.chd small{display:block;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:#e0aab2}
+.chd .rt{font:500 1.55rem/1.15 "Cormorant Garamond",Georgia,serif}.chd .sub{color:rgba(247,241,228,.65)}
+.chd .av{background:rgba(224,170,178,.2);color:#f7f1e4;border:1px solid rgba(224,170,178,.5);border-radius:50%;flex:none}
+.cb{flex:1;min-width:0}
+.row .cb .rt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av.sm{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f1e7f7,#e4d3f0);color:#4a2f73;flex:none;margin-right:12px}
+.row{display:flex;align-items:center;gap:0}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;letter-spacing:.08em;font-size:.66rem;border:0;flex:none}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.sealed{background:#efe6f7;color:#5b3a86}.pill.go{background:#e8f6c5;color:#4a6a00}.pill.pr{background:#fff0d2;color:#8a5a00}.pill.done{background:#dff3e6;color:#1f6b3a}.pill.x{background:#ece8e0;color:#6f6a60}
+.chd .pill{box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.jr{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 20px 6px}
+.js{position:relative;text-align:center}
+.js i{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto 9px;background:#e9e4d9;border:3px solid #fff;box-shadow:0 0 0 1px #d8d0bf;position:relative;z-index:1;transition:background .4s}
+.js:before{content:"";position:absolute;top:8px;left:-50%;right:50%;height:2px;background:#e4dfd2}
+.js:first-child:before{display:none}
+.js.on i{background:#c9a24b;box-shadow:0 0 0 1px #c9a24b,0 0 0 6px rgba(201,162,75,.18)}
+.js.on:before{background:linear-gradient(90deg,#c9a24b,#d9b86a)}
+.js.fin i{background:#2f9e4f;box-shadow:0 0 0 1px #2f9e4f,0 0 0 6px rgba(47,158,79,.18)}.js.fin:before{background:#2f9e4f}
+.js b{display:block;font-size:.8rem}.js small{display:block;color:var(--mut);font-size:.7rem;line-height:1.3;margin-top:2px}
+.g4{margin:22px 20px 10px;padding:14px 16px;border-radius:16px;background:#f6f2ea;grid-template-columns:repeat(3,1fr);gap:4px 12px}
+.ccode{position:relative;margin:16px 20px 10px;padding:16px 20px;border-radius:16px;background:linear-gradient(135deg,#14203d,#26397a);color:#f7f1e4;overflow:hidden;cursor:pointer;border:0;transition:transform .2s}
+.ccode:hover{transform:scale(1.015)}
+.ccode:before,.ccode:after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#fff}
+.ccode:before{left:-9px}.ccode:after{right:-9px}
+.ccode small{display:block;letter-spacing:.3em;text-transform:uppercase;font-size:.6rem;color:#e0aab2}
+.ccode b{display:block;font:600 1.6rem/1.2 "Plus Jakarta Sans",sans-serif;letter-spacing:.2em;margin-top:10px;color:#fff;border-top:1px dashed rgba(255,255,255,.28);padding-top:12px}
+.ccode em{display:block;font-style:normal;font-size:.7rem;color:rgba(247,241,228,.6);margin-top:6px;letter-spacing:.06em}
+.ccode .cpy{background:transparent;color:#f7f1e4;border-color:rgba(255,255,255,.35)}.ccode .cpy:hover{background:#f7f1e4;color:#14203d}
+.c.sel>.hist{width:calc(100% - 40px)}
+.hist{padding:4px 0}
+.legend{margin:6px 0 16px;color:var(--mut);font-size:.85rem}
+@media(max-width:900px){.list:before{height:196px}#lt{font-size:1.9rem}}
+@media(prefers-reduced-motion:reduce){.c{animation:none}.c,.ccode{transition:none}}
+@media(max-width:520px){.ccode b{font-size:1.2rem;letter-spacing:.1em;white-space:nowrap}.chd .rt{font-size:1.35rem}.js small{font-size:.66rem}.g4{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -345,7 +406,7 @@ html.signed .guest{display:none!important}html:not(.signed) .member{display:none
 <p>Write a personal message online. It is locked in your browser, printed only at the post office near them, and handed over sealed. It is never shown on a screen.</p>
 <div class="hbtns"><button class="cta guest" onclick="openAuth('s')">Sender login</button><button class="cta guest" onclick="openAuth('p')">Post office login</button><button class="cta member" onclick="toApp()">Back to my account</button><button class="cta" onclick="downloadApp()">Download print app</button></div>
 <p class="trustline">🔒 Encrypted in your browser &nbsp;·&nbsp; 🖨 Printed only in the SFAX Print app &nbsp;·&nbsp; ⏳ Send even before the post office has installed it</p>
-<span class="tgl">TriGun Robotics</span><span class="scroll">Scroll</span>
+<span class="tgl">Trigun Robotics Private Limited</span><span class="scroll">Scroll</span>
 </div>
 
 <div id="journey" class="sec rv"><div class="eyebrow">The journey of a message</div>
@@ -422,14 +483,13 @@ html.signed .guest{display:none!important}html:not(.signed) .member{display:none
 <p class="cap">Printed in plain text on a dot matrix printer. The receiver tears off the acknowledgment along the dotted line and takes it with them.</p></div>
 
 <div id="tracking" class="sec rv"><div class="eyebrow">Tracking</div><h2 class="big">Always know where your message is</h2>
-<div class="tbl"><table><thead><tr><th>Status</th><th>What it means</th><th>Can I delete it?</th></tr></thead><tbody>
-<tr><td><b>Waiting for app</b></td><td>The post office is registered but has not installed the SFAX Print app yet. Your message is stored and waits for it.</td><td>Yes</td></tr>
-<tr><td><b>Sealed</b></td><td>The message is locked for that post office and ready to print whenever they print it.</td><td>Yes</td></tr>
+<div class="tbl"><table><thead><tr><th>Status</th><th>What it means</th><th>Can I change it?</th></tr></thead><tbody>
+<tr><td><b>Waiting for app</b></td><td>The post office is registered but has not installed the SFAX Print app yet. Your message is stored and waits for it.</td><td>No, it is locked</td></tr>
+<tr><td><b>Sealed</b></td><td>The message is locked for that post office and ready to print whenever they print it.</td><td>No, it is locked</td></tr>
 <tr><td><b>Printed</b></td><td>The post office has printed it. If email notifications are switched on for this site, you also get an email.</td><td>No</td></tr>
-<tr><td><b>Deleted</b></td><td>You deleted it before it was printed. The message is deleted for good. A small record (who it was for, the post office PIN, dates) stays in your History.</td><td>Not applicable</td></tr>
 </tbody></table></div>
 <p class="cap"><b>How long does it take?</b> Your message reaches the post office within seconds. When it is printed depends on the post office: it is printed when their staff open the SFAX Print app and press Print. SFAX does not run the physical hand-over and cannot promise a delivery time.</p>
-<p class="cap"><b>If something goes wrong.</b> Wrong PIN or wrong details? Delete the message and send it again. Printout damaged? Ask the post office to print it again; a printed message stays available to them for 30 days. Never printed? It is deleted after 90 days.</p></div>
+<p class="cap"><b>If something goes wrong.</b> Wrong PIN or wrong details? A sent message is locked and cannot be changed or deleted, so send a new message with the right details. Printout damaged? Ask the post office to print it again; a printed message stays available to them for 30 days. Never printed? It is deleted after 90 days.</p></div>
 
 <div id="security" class="trust rv"><div class="in"><div class="eyebrow">Security and privacy</div>
 <h2 class="big">What we can see, and what we cannot</h2>
@@ -482,11 +542,11 @@ html.signed .guest{display:none!important}html:not(.signed) .member{display:none
 <details><summary>Can I write in Telugu, Hindi or other languages?</summary><p>You can write and send in any language, and it is encrypted correctly. But the dot matrix printer prints plain English letters, numbers and common punctuation. Other letters come out as a question mark. The page warns you when you type them.</p></details>
 <details><summary>How long can a message be?</summary><p>Up to 10,000 characters, which prints on about three sheets. A longer message simply uses as many sheets as it needs: the address sheet comes first and the blank sheet last. Names are limited to 60 characters and addresses to 250.</p></details>
 <h3 class="fh">Changes and deleting</h3>
-<details><summary>Can I delete a message?</summary><p>Yes, until it is printed. Open it in your list or in History and choose Delete this message. It is deleted for good.</p></details>
-<details><summary>I typed a wrong address or PIN. What now?</summary><p>Delete the message and send it again with the right details. Messages are locked when you send them, so they cannot be edited afterwards.</p></details>
-<details><summary>What if the post office never prints it?</summary><p>You can delete it and send to another post office. A message that is never printed is deleted after 90 days.</p></details>
+<details><summary>Can I delete a message?</summary><p>No. A message is locked as soon as you send it. It is deleted automatically by SFAX after printing (see How long are messages kept).</p></details>
+<details><summary>I typed a wrong address or PIN. What now?</summary><p>Messages are locked when you send them, so they cannot be edited or deleted. Send a new message with the right details.</p></details>
+<details><summary>What if the post office never prints it?</summary><p>You can send the message again to another post office. A message that is never printed is deleted automatically after 90 days.</p></details>
 <h3 class="fh">Your data and privacy</h3>
-<details><summary>How long are messages kept?</summary><p>Until they are printed, up to 90 days. After printing, 30 days. Then the message itself is deleted automatically. A small history record (who it was for, the post office PIN, dates and status; never the message, addresses or email IDs) stays in your account for 180 days. You can delete it earlier.</p></details>
+<details><summary>How long are messages kept?</summary><p>Until they are printed, up to 90 days. After printing, 30 days. Then the message itself is deleted automatically. A small history record (who it was for, the post office PIN, dates and status; never the message, addresses or email IDs) stays in your account for 180 days.</p></details>
 <details><summary>Does SFAX send my address to anyone?</summary><p>When you type an address, the site looks up nearby post offices in the public India Post PIN directory. For that, the PIN, or a part of the address you typed, is sent from your browser to that directory. You can skip it and type the PIN yourself. Nothing else leaves your browser unlocked.</p></details>
 <details><summary>I forgot my password.</summary><p>On the login page choose Forgot password. We email a 6-digit code to your account's email. It expires in 10 minutes. Enter it with a new password of at least 8 characters, and all older logins end. A post office needs a recovery email on file. If yours has none, contact support: after they check who you are, they give you an 8-digit reset code that works on the same screen. Once you are in, add a recovery email under Account recovery so you can reset it yourself next time.</p></details>
 <h3 class="fh">Printers and post offices</h3>
@@ -500,9 +560,9 @@ html.signed .guest{display:none!important}html:not(.signed) .member{display:none
 
 <div id="policies" class="sec rv"><div class="eyebrow">Policies</div><h2 class="big">Privacy, terms and data retention</h2>
 <div class="faq">
-<details><summary>Privacy policy</summary><p><b>What we collect.</b> Your name (taken from your login email or Google account), email and a password hash, and the address and PIN you save for yourself so we can fill in your messages. For each message: the sender's name, the name you typed for the receiver, the destination post office PIN, the time and the status. For post offices: the PIN and a recovery email. The message, and the addresses and email IDs written in each message, are encrypted before they reach us and we cannot read them. The suggestions under an address use only the area part you type, are not stored, and are not shared with anyone.</p><p><b>What we do with it.</b> We use it only to run the service: sending verification codes and printed-message notices by email, and showing you your own list. We do not sell your data or show advertising.</p><p><b>Who helps us run SFAX.</b> Web hosting, the database and the email service are provided by third-party companies. They only handle what is described here. The nearest-post-office lookup uses the public India Post PIN directory, as explained in the FAQ.</p><p><b>Your choices.</b> You can cancel a message until it is printed. To delete your account or ask what we hold about you, contact support.</p></details>
+<details><summary>Privacy policy</summary><p><b>What we collect.</b> Your name (taken from your login email or Google account), email and a password hash, and the address and PIN you save for yourself so we can fill in your messages. For each message: the sender's name, the name you typed for the receiver, the destination post office PIN, the time and the status. For post offices: the PIN and a recovery email. The message, and the addresses and email IDs written in each message, are encrypted before they reach us and we cannot read them. The suggestions under an address use only the area part you type, are not stored, and are not shared with anyone.</p><p><b>What we do with it.</b> We use it only to run the service: sending verification codes and printed-message notices by email, and showing you your own list. We do not sell your data or show advertising.</p><p><b>Who helps us run SFAX.</b> Web hosting, the database and the email service are provided by third-party companies. They only handle what is described here. The nearest-post-office lookup uses the public India Post PIN directory, as explained in the FAQ.</p><p><b>Your choices.</b> A sent message is locked and cannot be deleted by the sender. To delete your account or ask what we hold about you, contact support.</p></details>
 <details><summary>Terms of use</summary><p>SFAX is a service that carries a message to a post office for printing. It is not a courier and does not promise delivery times. You are responsible for what you write and for entering correct addresses and PINs. Do not use SFAX for unlawful, abusive, threatening or unsolicited bulk messages; we may suspend accounts that do. Keep your password safe and tell us if you think someone else has used your account. Post offices are responsible for printing and handing over messages they receive. We may update these terms, and continued use means you accept the update. To the extent the law allows, SFAX is not liable for losses caused by wrong details, printer faults or delays at a post office.</p></details>
-<details><summary>Message retention and deletion</summary><p>A message that is never printed is deleted after 90 days. A printed message is deleted 30 days after printing. You can delete an unprinted message at any time and it is deleted straight away. Deleted messages cannot be restored. After a message is deleted, a small history record stays in the sender's account for 180 days: who it was for (the name typed), the post office PIN, the dates and the status, never the message, the addresses or the email IDs. The activity log keeps events such as "message sent" or "printed" without any message text.</p></details>
+<details><summary>Message retention and deletion</summary><p>A message that is never printed is deleted after 90 days. A printed message is deleted 30 days after printing. Senders cannot delete a sent message. After a message is deleted, a small history record stays in the sender's account for 180 days: who it was for (the name typed), the post office PIN, the dates and the status, never the message, the addresses or the email IDs. The activity log keeps events such as "message sent" or "printed" without any message text.</p></details>
 </div></div>
 
 <div id="contact" class="sec rv hide"><div class="eyebrow">Support</div><h2 class="big">We are here to help</h2><div id="contactBody" class="ct"></div></div>
@@ -565,7 +625,7 @@ html.signed .guest{display:none!important}html:not(.signed) .member{display:none
 
 <div id="app" class="nv hide"><div class="shell">
 <section class="panel">
-<nav class="rail"><div class="logo">S</div><button class="ri on" title="Messages" aria-label="Messages">✉</button><button class="ri sonly" title="History" aria-label="History" onclick="openHis()">&#128344;</button><button class="ri sonly" title="My details" aria-label="My details" onclick="openProf()">&#128205;</button><button class="ri" title="Home page" aria-label="Home page" onclick="goHome()">&#8962;</button><button class="ri out" onclick="logout()">Logout</button></nav>
+<nav class="rail"><div class="logo">S</div><button class="ri on" title="Messages" aria-label="Messages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></button><button class="ri sonly" title="History" aria-label="History" onclick="openHis()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><button class="ri sonly" title="My details" aria-label="My details" onclick="openProf()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></button><button class="ri" title="Home page" aria-label="Home page" onclick="goHome()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button><button class="ri out" onclick="logout()">Logout</button></nav>
 <div class="list"><h2 id="lt">Messages</h2>
 <div class="tabs"><button id="t1" class="on" onclick="setTab('sealed')">Sealed</button><button id="t2" onclick="setTab('printed')">Printed</button></div>
 <div class="lb" id="lb"></div>
@@ -617,12 +677,12 @@ html.signed .guest{display:none!important}html:not(.signed) .member{display:none
 <div><h4>Explore</h4><a href="#" onclick="goHome();return false">Home</a><a href="#" onclick="go('story');return false">About</a><a href="#" onclick="go('how');return false">How it works</a><a href="#" onclick="go('security');return false">Security</a><a href="#" onclick="go('faq');return false">FAQ</a><a href="#" onclick="go('postoffice');return false">For post offices</a><a href="#" onclick="go('policies');return false">Privacy and terms</a><a id="ftContact" class="hide" href="#" onclick="go('contact');return false">Contact support</a></div>
 <div><h4>Log in</h4><a class="guest" href="#" onclick="openAuth('s');return false">Sender login</a><a class="guest" href="#" onclick="openAuth('p');return false">Post office login</a><a class="member" href="#" onclick="toApp();return false">My account</a><a href="#" onclick="downloadApp();return false">Download SFAX Print app</a></div>
 </div>
-<div class="copy"><span class="tg"><img src="/assets/trigun-logo.png" alt="" onerror="this.style.display='none'">TriGun Robotics</span><span>© 2026 <span id="ftOrg">SFAX</span>. All rights reserved.</span></div>
+<div class="copy"><span class="tg"><img src="/assets/trigun-logo.png" alt="" onerror="this.style.display='none'">Trigun Robotics Private Limited</span><span>© 2026 <span id="ftOrg">SFAX</span>. All rights reserved.</span></div>
 </footer>
 <div id="printArea"></div>
 
 <script>
-let siteG=false,pend=null,secState=null,token=null,timer=null,role="s",reg=false,user=null,tab="sealed",sel=null,hist=false,msgs=[],last="",sendRid=null;
+let siteI=null,siteG=false,pend=null,secState=null,token=null,timer=null,role="s",reg=false,user=null,tab="sealed",sel=null,hist=false,msgs=[],last="",sendRid=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=t=>t?new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
@@ -739,7 +799,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeApp()});
 /* ---- list ---- */
 async function refresh(){
  try{const items=await api(role==="s"?"/api/messages/mine":"/api/inbox");
-  msgs=items.map(i=>({id:i.id,to:role==="s"?i.to:null,tp:i.code,name:role==="s"?user.name:i.name,st:i.printed?"printed":"sealed",waiting:i.waiting,at:i.at,pt:i.printedAt,col:!!i.collected,ct:i.collectedAt,cc:i.ccode||null}));
+  msgs=items.map(i=>({id:i.id,to:role==="s"?i.to:null,tp:i.code,name:role==="s"?user.name:i.name,st:i.printed?"printed":"sealed",waiting:i.waiting,at:i.at,pt:i.printedAt,col:!!i.collected,ct:i.collectedAt,cc:i.ccode||null,typed:i.typed||null}));
   const k=JSON.stringify(msgs);if(k!==last){last=k;renderList();if(role==="p")renderMain()}}
  catch(e){if(e.status===401)logout("Your session ended. Please login again.")}}
 function setTab(t){tab=t;sel=null;renderList();if(role==="p")renderMain()}
@@ -750,21 +810,49 @@ function renderList(){
  $("t1").classList.toggle("on",tab==="sealed");$("t2").classList.toggle("on",tab==="printed");
  if(!items.some(m=>m.id===sel))sel=items.length?items[0].id:null;
  $("lb").innerHTML=items.length?items.map(card).join(""):'<div class="empty">No messages here yet.</div>'}
-function pill(m){return m.col?'<span class="pill done">COLLECTED</span>':m.st==="printed"?'<span class="pill done">PRINTED</span>':(role==="p"?'<span class="pill go">TO PRINT</span>':(m.waiting?'<span class="pill sealed">WAITING FOR APP</span>':'<span class="pill sealed">SEALED</span>'))}
+function pill(m){return m.col?'<span class="pill done">COLLECTED</span>':m.st==="printed"?'<span class="pill pr">PRINTED</span>':(role==="p"?'<span class="pill go">TO PRINT</span>':(m.waiting?'<span class="pill sealed">WAITING FOR APP</span>':'<span class="pill sealed">SEALED</span>'))}
+function journey(m){   // Sealed -> Printed -> Collected
+ const a=m.col?3:m.st==="printed"?2:1,st=[["Sealed",fmt(m.at)],["Printed",m.st==="printed"?fmt(m.pt):(role==="p"?"To print":"Waiting")],["Collected",m.col?fmt(m.ct):"Pending"]];
+ return'<div class="jr">'+st.map((x,k)=>'<div class="js'+(k<a?" on":"")+(k===2&&m.col?" fin":"")+'"><i></i><b>'+x[0]+'</b><small>'+esc(String(x[1])).replace(", ","<br>")+'</small></div>').join("")+'</div>'}
+const oidOf=m=>"#SFAX-"+String(m.id).slice(0,5).toUpperCase();
+function adminNote(oid){   // shown to the sender when the post office typed a wrong code
+ const i=siteI||{},bits=[];
+ if(i.email)bits.push('<a href="mailto:'+encodeURI(i.email)+'?subject='+encodeURIComponent("Wrong code typed for order "+oid)+'">'+esc(i.email)+'</a>');
+ if(i.phone)bits.push('<a href="tel:'+encodeURI(String(i.phone).replace(/\s/g,""))+'">'+esc(i.phone)+'</a>');
+ return'<div class="cwarn">The post office typed a code that does not match the printed one. Please <b>contact Admin</b> and quote order <b>'+esc(oid)+'</b>.'+(bits.length?'<br>'+bits.join(" · "):"")+'</div>'}
+function typedBox(m){   // sender: the code the post office typed for this message
+ const t=m.typed,oid=oidOf(m);
+ if(!t)return'<div class="ctyped"><small>Code typed by the post office</small><b class="none">Not entered yet</b></div>';
+ return'<div class="ctyped '+(t.match?"ok":"bad")+'"><small>Code typed by the post office</small><b>'+esc(t.code)+'</b><em>'+(t.match?"Matches the printed code":"Does not match the printed code")+' · '+esc(fmt(t.at))+'</em></div>'+(t.match?"":adminNote(oid))}
+function sentBox(m){   // sender: the message as written, from the copy kept on this device
+ const c=sentGet()[m.id];
+ if(!c)return'<p class="hint">Your copy of this message is kept only on the device you sent it from, so it is not shown here. SFAX cannot read your messages and has no copy.</p>';
+ return'<div class="mine"><small>Message you sent</small><div class="mtxt">'+esc(c.m)+'</div><div class="mmeta"><b>To</b> '+esc(c.to)+' · '+esc(c.re)+'<br>'+esc(c.ra)+'<br><b>From</b> '+esc(c.se)+'<br>'+esc(c.sa)+'</div></div>'}
 function card(m){
- const route=role==="s"?(m.to||"")+" · PIN "+m.tp:"From "+m.name,oid="Order ID #SFAX-"+String(m.id).slice(0,5).toUpperCase();
- if(m.id!==sel)return '<div class="c" onclick="pick(\''+m.id+'\')"><div class="row"><div><div class="rt">'+esc(route)+'</div><div class="sub">'+oid+(m.cc?' · Receiver code '+esc(m.cc):'')+'</div></div>'+pill(m)+'</div></div>';
+ const route=role==="s"?(m.to||""):"From "+m.name,pin=role==="s"?" · PIN "+m.tp:"",oid="#SFAX-"+String(m.id).slice(0,5).toUpperCase(),ini=esc(String(role==="s"?m.to:m.name||"?").charAt(0).toUpperCase());
+ if(m.id!==sel)return'<div class="c" tabindex="0" onclick="pick(\''+m.id+'\')" onkeydown="if(event.keyCode==13)pick(\''+m.id+'\')"><div class="row"><div class="av sm">'+ini+'</div><div class="cb"><div class="rt">'+esc(route)+'</div><div class="sub">'+(role==="s"?"PIN "+esc(m.tp)+" · ":"")+oid+'</div></div>'+pill(m)+'</div></div>';
  const who=role==="s"?["For",m.to]:["From",m.name];
- return '<div class="c sel"><div class="rt">'+esc(route)+'</div><div class="sub">'+oid+'</div><div class="mid">'+pill(m)+'</div>'
- +'<div class="bar2"><i style="width:'+(m.col?100:m.st==="printed"?72:38)+'%"></i></div>'
+ return'<div class="c sel"><div class="chd"><div class="av">'+ini+'</div><div class="cb"><small>'+who[0]+'</small><div class="rt">'+esc(who[1]||"")+'</div><div class="sub">'+oid+'</div></div>'+pill(m)+'</div>'
+ +journey(m)
  +'<div class="g4"><div><small>Sender</small><b>'+esc(m.name)+'</b></div><div><small>Sealed</small><b>'+esc(fmt(m.at))+'</b></div><div><small>Post office PIN</small><b>'+esc(m.tp)+'</b></div></div>'
- +'<div class="who"><div class="av">'+esc(String(who[1]||"?").charAt(0).toUpperCase())+'</div><div><small>'+who[0]+'</small><b>'+esc(who[1]||"")+'</b></div></div>'
- +(m.cc?'<div class="ccode"><small>Receiver code</small><b>'+esc(m.cc)+'</b></div>':'')
+ +(m.cc?'<div class="ccode" role="button" tabindex="0" title="Tap to copy" onclick="copyCode(\''+esc(m.cc)+'\')"><small>Collection code</small><b>'+esc(m.cc)+'</b><em>Tap to copy</em></div>':'')
+ +(role==="s"?typedBox(m)+sentBox(m):'')
  +'<button class="hist" onclick="hist=!hist;renderList()"><span>Delivery history and details</span><span class="chev '+(hist?"up":"")+'">⌄</span></button>'
- +(hist?'<ul class="hl"><li>Sealed '+esc(fmt(m.at))+'</li>'+(m.st==="printed"?'<li>Printed '+esc(fmt(m.pt))+'</li>'+(m.col?'<li>Collected by the receiver '+esc(fmt(m.ct))+'</li>':'<li>Waiting for the receiver to collect it</li>'):'<li>Waiting to be printed at post office '+esc(m.tp)+'</li>')+'</ul>':'')
- +(role==="s"&&m.st==="sealed"?'<button class="hist" style="color:#c4281c" onclick="cancelMsg(\''+m.id+'\')"><span>Delete this message</span><span aria-hidden="true">✕</span></button>':'')+'</div>'}
+ +(hist?'<ul class="hl"><li>Sealed '+esc(fmt(m.at))+'</li>'+(m.st==="printed"?'<li>Printed '+esc(fmt(m.pt))+'</li>'+(m.col?'<li>Collected by the receiver '+esc(fmt(m.ct))+'</li>':'<li>Waiting for the receiver to collect it</li>'):'<li>Waiting to be printed at post office '+esc(m.tp)+'</li>')+'</ul>':'')+'</div>'}
 
 /* ---- right panel ---- */
+function poNav(d){const items=msgs.filter(m=>m.st===(tab==="sealed"?"sealed":"printed")),i=items.findIndex(x=>x.id===sel),n=items[i+d];if(n)pick(n.id)}
+function poPanel(m){   // post office: names are on the left; the code for the selected message is typed here
+ const items=msgs.filter(m=>m.st===(tab==="sealed"?"sealed":"printed")),i=items.findIndex(x=>x.id===(m&&m.id));
+ if(!m)return'<div class="empty">Select a name on the left.</div>';
+ const oid=oidOf(m),nav='<div class="pnav"><button type="button" class="btn lt" onclick="poNav(-1)"'+(i<=0?" disabled":"")+'>&#8249; Previous</button><span>'+(i+1)+' of '+items.length+'</span><button type="button" class="btn lt" onclick="poNav(1)"'+(i>=items.length-1?" disabled":"")+'>Next &#8250;</button></div>',
+  head='<div class="rt">'+esc(m.name)+'</div><div class="sub">'+esc(oid)+' · Post office '+esc(m.tp)+'</div>';
+ if(m.col)return nav+head+'<div class="okbox" role="status">Collected '+esc(fmt(m.ct))+(m.typed?'<br>Code entered: <b>'+esc(m.typed.code)+'</b>':"")+'</div>';
+ if(m.st!=="printed")return nav+head+'<div class="hint" style="margin-top:14px">Not printed yet. Print this message in the SFAX Print app, then type the code from its slip here.</div>';
+ const t=m.typed;
+ return nav+head+'<label for="cc">Code on the slip for '+esc(m.name)+' ('+esc(oid)+')</label><input id="cc" data-id="'+esc(m.id)+'" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="K7M2-9QX4" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.keyCode==13)markCollected()" style="letter-spacing:.14em;font-weight:600">'
+  +(t&&!t.match?'<div class="err" role="alert">Last code typed (<b>'+esc(t.code)+'</b>) did not match. Check the slip of '+esc(m.name)+' and try again.</div>':"")
+  +'<div class="err" id="cerr" role="alert"></div><div id="cok" class="okbox hide" role="status"></div><button class="btn dk" id="cgo" onclick="markCollected()" style="margin-top:8px">Done</button>'}
 function renderMain(){
  const el=$("main");
  if(role==="s"){el.innerHTML='<h2>New message</h2><div class="sub">Everything is sent by post. Type the receiver\'s address and pick the nearest post office.</div>'
@@ -773,15 +861,16 @@ function renderMain(){
  +'<div class="side"><h3>Receiver</h3><label for="dre">Receiver Email ID</label><input id="dre" type="email" maxlength="120"><label for="dra">Receiver Address</label><textarea id="dra" maxlength="250" oninput="findPO(\'r\')" placeholder="House no, street, area, city, PIN"></textarea><div id="rNear"></div><label for="c">Destination PIN</label><input id="c" inputmode="numeric" maxlength="6" placeholder="6 digits" oninput="pinNote(\'c\',\'cNote\',true)"><div class="hint" id="cNote"></div><div id="cNoteList"></div></div></div>'
  +'<label for="m">Your private message</label><textarea id="m" maxlength="10000" style="min-height:140px" placeholder="Write from the heart. Only they will read this."></textarea><div class="hint" id="mc"></div><div class="hint" id="mw" style="color:#a8321f"></div>'
  +'<div class="hint" style="margin-top:14px">🔒 Encrypted in your browser before it leaves this page. Only the post office\'s SFAX Print app can open it. You can send even if that post office has not installed the app yet; it waits until it does.</div><div class="err" id="serr" role="alert"></div><div id="sok" class="okbox hide" role="status"></div><button class="btn dk" id="sendBtn" onclick="sendMsg()">Seal &amp; send</button>';restoreDraft();return}
- const m=msgs.find(x=>x.id===sel);
- if(!$("poMsg")){el.innerHTML='<h2>Print</h2><div class="sub">Messages are encrypted. They can only be opened and printed in the SFAX Print app.</div><button class="btn lt" style="margin-top:14px;border:1px solid var(--line)" onclick="downloadApp()">Download the SFAX Print app</button><div class="big" id="poColl"><label for="cc" style="margin-top:0">Code</label><input id="cc" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="K7M2-9QX4" oninput="this.value=this.value.toUpperCase()" onkeydown=\"if(event.keyCode==13)markCollected()\" style="letter-spacing:.14em;font-weight:600"><div class="err" id="cerr" role="alert"></div><div id="cok" class="okbox hide" role="status"></div><button class="btn dk" id="cgo" onclick="markCollected()" style="margin-top:8px">Done</button></div><div id="poMsg"></div><div id="poAcct" class="big"></div>';renderAcct()}
- $("poMsg").innerHTML=(m?'<div class="big"><div class="rt">Message from '+esc(m.name)+'</div><div class="sub">'+esc("Post office "+m.tp)+'</div><div class="hint" style="margin-top:14px">🔒 Encrypted. Open the SFAX Print app on this computer to decrypt and print it on the dot matrix printer.</div></div>':'<div class="empty">Select a message on the left.</div>')}
+ const m=msgs.find(x=>x.id===sel),keep=$("cc")&&m&&$("cc").dataset.id===m.id?$("cc").value:"",focus=document.activeElement&&document.activeElement.id==="cc";
+ el.innerHTML='<h2>Type the code</h2><div class="sub">Pick a sender on the left, then type the code printed on that message\'s slip.</div><div class="big" id="poColl">'+poPanel(m)+'</div><button class="pflink" style="margin-top:14px" onclick="downloadApp()">Download the SFAX Print app</button>';
+ if(keep&&$("cc")){$("cc").value=keep;if(focus)$("cc").focus()}}
 async function markCollected(){   // post office: the code from the torn-off acknowledgment slip
  const e=$("cerr"),ok=$("cok"),b=$("cgo"),c=$("cc").value.trim();e.textContent="";ok.classList.add("hide");
+ if(!sel){e.textContent="Select a name on the left first.";return}
  if(!c){e.textContent="Enter the code.";return}
  b.disabled=true;
- try{const j=await api("/api/po/collected","POST",{code:c});$("cc").value="";ok.textContent="Done.";ok.classList.remove("hide");last="";refresh()}
- catch(x){e.textContent=x.message;if(x.status===401)logout("Your session ended. Please login again.")}
+ try{const j=await api("/api/po/collected","POST",{id:sel,code:c});last="";await refresh();renderMain()}
+ catch(x){e.textContent=x.message;if(x.status===401)logout("Your session ended. Please login again.");else{last="";refresh()}}
  finally{b.disabled=false}}
 let poMe=null;
 async function loadMe(){try{poMe=await api("/api/po/me")}catch(e){poMe=null}renderAcct()}
@@ -861,7 +950,7 @@ const hStat=r=>r.end==="cancelled"?"cancelled":r.collected?"collected":r.printed
 const hLabel={waiting:"Waiting",printed:"Printed",collected:"Collected",cancelled:"Deleted",expired:"Expired"};
 const hOid=r=>"#SFAX-"+String(r.id).slice(0,5).toUpperCase();
 const hDate=t=>t?new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):"";
-function hPill(s){return'<span class="pill '+(s==="collected"||s==="printed"?"done":s==="waiting"?"sealed":"go")+'">'+hLabel[s].toUpperCase()+'</span>'}
+function hPill(s){return'<span class="pill '+(s==="collected"?"done":s==="printed"?"pr":s==="waiting"?"sealed":"x")+'">'+hLabel[s].toUpperCase()+'</span>'}
 async function openHis(){
  H.f="all";H.sel=null;$("hQ").value="";$("hList").innerHTML='<div class="empty">Loading…</div>';$("hisLay").classList.remove("hide");$("hDet").classList.add("hide");
  try{H.rows=await api("/api/messages/history");drawHis()}catch(e){if(e.status===401)logout("Your session ended. Please login again.");else $("hList").innerHTML='<div class="empty">Could not load your history. Please try again.</div>'}}
@@ -889,9 +978,9 @@ function openDet(id){
  d.innerHTML='<button class="hx" onclick="closeDet()" aria-label="Back to the list">&#8592;</button><div class="hdh"><h3 id="hdT">To '+esc(r.to||"")+'</h3>'+hPill(s)+'</div>'
   +'<div class="g4"><div><small>Order ID</small><b>'+hOid(r)+'</b></div><div><small>Post office PIN</small><b>'+esc(r.code)+'</b></div><div><small>Sent</small><b>'+esc(fmt(r.at))+'</b></div></div>'
   +'<ul class="tl">'+tl+'</ul>'
-  +(r.ccode?'<div class="ccode"><small>Collection code (printed under ACKNOWLEDGMENT)</small><b>'+esc(r.ccode)+'</b><button type="button" class="cpy" onclick="copyCode(\''+esc(r.ccode)+'\')">Copy code</button></div>':'')
+  +(r.ccode?'<div class="ccode"><small>Collection code</small><b>'+esc(r.ccode)+'</b><button type="button" class="cpy" onclick="copyCode(\''+esc(r.ccode)+'\')">Copy code</button></div>':'')
   +mineBox(r)
-  +(s==="waiting"?'<button class="btn lt" style="margin-top:14px;border:1px solid #e6b8b2;color:#c4281c" onclick="delMsg(\''+r.id+'\')">Delete this message</button><p class="hint">You can delete it until it is printed.</p>':'')
+  +typedBox(r)
   +(r.end==="deleted"?'<p class="hint">The message itself was deleted from our servers after printing. Only this record remains.</p>':'')
   +'<button class="btn dk" style="margin-top:14px" onclick="sendAgain(\''+r.id+'\')">Send another to '+esc(r.to||"")+'</button>';
  d.classList.remove("hide");d.scrollTop=0}
@@ -900,9 +989,6 @@ function mineBox(r){   // what the sender wrote, from the copy kept on this devi
  const c=sentGet()[r.id];
  if(!c)return'<p class="hint">Your copy of this message is kept only on the device you sent it from, so it is not shown here. SFAX cannot read your messages and has no copy.</p>';
  return'<div class="mine"><small>Your message</small><div class="mtxt">'+esc(c.m)+'</div><div class="mmeta"><b>To</b> '+esc(c.to)+' · '+esc(c.re)+'<br>'+esc(c.ra)+'<br><b>From</b> '+esc(c.se)+'<br>'+esc(c.sa)+'</div><button type="button" class="pflink" style="margin:8px 0 0" onclick="sentDel(\''+r.id+'\');openDet(\''+r.id+'\')">Remove my copy from this device</button></div>'}
-async function delMsg(id){   // delete before it is printed
- if(!confirm("Delete this message? It will not be printed and cannot be restored."))return;
- try{await api("/api/messages/"+id+"/cancel","POST",{});sentDel(id);toast("Message deleted.");closeDet();H.rows=await api("/api/messages/history");drawHis();sel=null;last="";refresh()}catch(x){toast(x.message)}}
 function closeDet(){$("hDet").classList.add("hide")}
 async function copyCode(c){try{await navigator.clipboard.writeText(c);toast("Code copied.")}catch(e){toast("Select the code and copy it.")}}
 function sendAgain(id){const r=H.rows.find(x=>x.id===id);if(!r)return;closeDet();closeHis();$("to").value=r.to||"";$("c").value=r.code;pinNote("c","cNote",true);$("m").focus()}
@@ -964,8 +1050,6 @@ const DF=["to","dse","dsa","dre","dra","c","m"];
 function countM(){const m=$("m");if(!m)return;$("mc").textContent=m.value.length+" / 10000 characters. Your draft is kept in this tab until you send it.";$("mw").textContent=/[^\x00-\x7F]/.test(m.value)?"Note: letters outside plain English will print as ? on a dot matrix printer.":""}
 function saveDraft(){if(role!=="s"||!$("m"))return;const d={};DF.forEach(i=>{if($(i))d[i]=$(i).value});try{sessionStorage.setItem("sfax-d",JSON.stringify(d))}catch(e){}countM()}
 function restoreDraft(){try{const d=JSON.parse(sessionStorage.getItem("sfax-d")||"null");if(d)DF.forEach(i=>{if($(i)&&d[i])$(i).value=d[i]})}catch(e){}countM()}
-async function cancelMsg(id){if(!confirm("Delete this message? It will not be printed and cannot be restored."))return;
- try{await api("/api/messages/"+id+"/cancel","POST",{});sentDel(id);toast("Message deleted.");sel=null;last="";refresh()}catch(x){toast(x.message)}}
 async function sendMsg(){
  const e=$("serr"),ok=$("sok"),b=$("sendBtn");e.textContent="";ok.classList.add("hide");
  const g=i=>$(i).value.trim(),em=/^[^\s@]+@[^\s@]+\.[^\s@]+$/,pn=/^[1-9][0-9]{5}$/;
@@ -998,7 +1082,7 @@ async function sendMsg(){
 
 /* ---- page start-up ---- */
 function loadSite(i){
- siteG=!!i.google;if(i.org)$("ftOrg").textContent=i.org;
+ siteI=i;siteG=!!i.google;if(i.org)$("ftOrg").textContent=i.org;
  const bn=$("siteBanner"),bt=[i.banner,i.maintenance?"Sending is paused for maintenance.":""].filter(Boolean).join(" ");if(bt){bn.textContent=bt;bn.classList.remove("hide")}else bn.classList.add("hide");
  const box=$("contactBody");box.textContent="";
  const row=(label,val,href)=>{const p=document.createElement("p");if(label)p.append(label+": ");if(href){const a=document.createElement("a");a.href=href;a.textContent=val;p.append(a)}else p.append(val);box.appendChild(p)};

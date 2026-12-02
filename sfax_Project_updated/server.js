@@ -69,7 +69,7 @@ async function sendMail(to, subject, text) {   // HTTPS email API (Render's free
 // ---- retention: printed messages are deleted after RETAIN_PRINTED_DAYS, never-printed ones after EXPIRE_UNPRINTED_DAYS ----
 const RETAIN_PRINTED_DAYS = Number(process.env.RETAIN_PRINTED_DAYS || 30), EXPIRE_UNPRINTED_DAYS = Number(process.env.EXPIRE_UNPRINTED_DAYS || 90);
 const HISTORY_DAYS = Number(process.env.HISTORY_DAYS || 180);   // how long the sender's history keeps a tiny record after the message itself is gone
-const histStub = (m, end) => ({ id: m.id, email: m.email, to: m.to, code: m.code, at: m.at, printed: !!m.printed, printedAt: m.printedAt || null, collected: !!m.collected, collectedAt: m.collectedAt || null, end, endedAt: Date.now() });   // never the message, addresses or email IDs
+const histStub = (m, end) => ({ id: m.id, email: m.email, to: m.to, code: m.code, at: m.at, printed: !!m.printed, printedAt: m.printedAt || null, collected: !!m.collected, collectedAt: m.collectedAt || null, typed: m.typed || null, end, endedAt: Date.now() });   // never the message, addresses or email IDs
 function purge() {
   const now = Date.now(), before = db.messages.length; db.history = db.history || []; const hb = db.history.length, keep = [];
   for (const m of db.messages) {
@@ -163,12 +163,7 @@ const fpOf = (spki) => crypto.createHash('sha256').update(Buffer.from(spki, 'bas
 
 async function userLogin(req, res, role, id, acct) {   // the password was already checked
   if (acct.suspended) return send(res, 403, { error: 'This account is suspended. Please contact support.' });
-  // Emailed login code (if the person switched it on). The Print app is exempt: its protection is the key kept on that computer.
-  if ((acct.twofa || process.env.REQUIRE_LOGIN_CODE !== '0') && acct.email && mailOn() && !req.headers['x-sfax-app']) {   // the emailed code is part of every website login once email is set up (REQUIRE_LOGIN_CODE=0 switches it off)
-    const code = putOtp('login:' + role + ':' + id, 10 * 60e3);
-    if (!(await sendMail(acct.email, 'Your SFAX login code', 'Your SFAX login code is ' + code + '. It expires in 10 minutes.\n\nIf this was not you, change your password.'))) return send(res, 502, { error: 'The login code could not be emailed right now. Please try again, or contact support.' });
-    return send(res, 200, { need2fa: true, email: mask(acct.email) });
-  }
+  // No emailed code at login: the 6-digit email code is asked only once, when a sender signs up. (/admin has its own login.)
   return send(res, 200, { token: newSession(role, id), ...(role === 'po' ? { code: id } : { name: acct.name }) });
 }
 const server = http.createServer(async (req, res) => {
@@ -536,13 +531,13 @@ const server = http.createServer(async (req, res) => {
     if (url === '/api/messages/mine' && req.method === 'GET') {
       const s = auth(req, 'sender'); if (!s) return send(res, 401, { error: 'Please login again.' });
       return send(res, 200, db.messages.filter(m => m.email === s.id).sort((a, c) => c.at - a.at)
-        .map(m => ({ id: m.id, mode: m.mode || 'po', code: m.code, to: m.to, printed: m.printed, at: m.at, printedAt: m.printedAt || null, collected: !!m.collected, collectedAt: m.collectedAt || null, ccode: dcodeFor(m), waiting: !!(m.enc && m.enc.rk && !m.enc.wk) })));
+        .map(m => ({ id: m.id, mode: m.mode || 'po', code: m.code, to: m.to, printed: m.printed, at: m.at, printedAt: m.printedAt || null, collected: !!m.collected, collectedAt: m.collectedAt || null, ccode: dcodeFor(m), typed: m.typed || null, waiting: !!(m.enc && m.enc.rk && !m.enc.wk) })));
     }
 
     if (url === '/api/messages/history' && req.method === 'GET') {   // everything this sender has sent: current messages plus the tiny records of finished ones
       const s = auth(req, 'sender'); if (!s) return send(res, 401, { error: 'Please login again.' });
       const rows = db.messages.filter((m) => m.email === s.id).map((m) => ({ ...m, end: null })).concat((db.history || []).filter((h) => h.email === s.id));
-      return send(res, 200, rows.sort((a, c) => c.at - a.at).slice(0, 500).map((m) => ({ id: m.id, to: m.to, code: m.code, at: m.at, printed: !!m.printed, printedAt: m.printedAt || null, collected: !!m.collected, collectedAt: m.collectedAt || null, end: m.end || null, endedAt: m.endedAt || null, ccode: m.end === 'cancelled' ? null : dcodeFor(m) })));
+      return send(res, 200, rows.sort((a, c) => c.at - a.at).slice(0, 500).map((m) => ({ id: m.id, to: m.to, code: m.code, at: m.at, printed: !!m.printed, printedAt: m.printedAt || null, collected: !!m.collected, collectedAt: m.collectedAt || null, end: m.end || null, endedAt: m.endedAt || null, typed: m.typed || null, ccode: m.end === 'cancelled' ? null : dcodeFor(m) })));
     }
 
     // ---- Post office ----
@@ -588,16 +583,12 @@ const server = http.createServer(async (req, res) => {
     if (url === '/api/inbox' && req.method === 'GET') {   // only sender NAME is revealed here
       const s = auth(req, 'po'); if (!s) return send(res, 401, { error: 'Please login again.' });
       return send(res, 200, db.messages.filter(m => m.code === s.id).sort((a, c) => c.at - a.at)
-        .map(m => ({ id: m.id, name: m.name, printed: m.printed, at: m.at, printedAt: m.printedAt || null, collected: !!m.collected, collectedAt: m.collectedAt || null, code: m.code })));
+        .map(m => ({ id: m.id, name: m.name, printed: m.printed, at: m.at, printedAt: m.printedAt || null, collected: !!m.collected, collectedAt: m.collectedAt || null, typed: m.typed || null, code: m.code })));
     }
     const xm = url.match(/^\/api\/messages\/([\w-]+)\/cancel$/);
-    if (xm && req.method === 'POST') {                       // a sender can cancel a message until it has been printed
+    if (xm && req.method === 'POST') {                       // sent messages are locked: senders can no longer delete them
       const s = auth(req, 'sender'); if (!s) return send(res, 401, { error: 'Please login again.' });
-      const i = db.messages.findIndex(x => x.id === xm[1] && x.email === s.id);
-      if (i < 0) return send(res, 404, { error: 'Message not found.' });
-      if (db.messages[i].printed) return send(res, 409, { error: 'This message has already been printed, so it can no longer be cancelled.' });
-      (db.history = db.history || []).push(histStub(db.messages[i], 'cancelled')); db.messages.splice(i, 1); audit('message-cancelled', mask(s.id)); save();
-      return send(res, 200, { ok: true });
+      return send(res, 403, { error: 'A sent message can no longer be deleted.' });
     }
     const cm = url.match(/^\/api\/inbox\/([\w-]+)\/cipher$/);
     if (cm && req.method === 'GET') {                        // still encrypted: only the SFAX Print app holds the key to open it
@@ -610,19 +601,22 @@ const server = http.createServer(async (req, res) => {
       if (!m.enc.wk) return send(res, 409, { error: 'This message is not ready yet. Set up the app key first.' });
       return send(res, 200, { id: m.id, name: m.name, code: m.code, at: m.at, enc: m.enc, dcode: dcodeFor(m) });
     }
-    if (url === '/api/po/collected' && req.method === 'POST') {   // the post office enters the code from the torn-off acknowledgment: the receiver has collected the post
+    if (url === '/api/po/collected' && req.method === 'POST') {   // the post office types the code printed on THIS message's slip; the sender sees what was typed
       const s = auth(req, 'po'); if (!s) return send(res, 401, { error: 'Please login again.' });
-      if (limited('coll:' + s.id, 20, 600e3) || limited('coll-ip:' + ipOf(req), 60, 600e3)) return send(res, 429, { error: 'Too many tries. Wait a few minutes.' });
+      if (limited('coll:' + s.id, 30, 600e3) || limited('coll-ip:' + ipOf(req), 90, 600e3)) return send(res, 429, { error: 'Too many tries. Wait a few minutes.' });
       const c = normCode(b.code);
       if (c.length !== 8) return send(res, 400, { error: 'Enter the 8-character code.' });
-      const m = db.messages.find((x) => x.code === s.id && normCode(dcodeFor(x)) === c);
-      if (!m) return send(res, 404, { error: 'Wrong code.' });
+      const m = db.messages.find((x) => x.code === s.id && x.id === String(b.id || ''));
+      if (!m) return send(res, 404, { error: 'Message not found.' });
       if (m.collected) return send(res, 409, { error: 'Already used.' });
-      if (!m.printed) return send(res, 409, { error: 'Not printed yet.' });
+      if (!m.printed) return send(res, 409, { error: 'Not printed yet. Print it first, then type the code.' });
+      const match = normCode(dcodeFor(m)) === c;
+      m.typed = { code: c.replace(/(.{4})/, '$1-'), match, at: Date.now() };   // what was typed, shown to the sender
+      if (!match) { audit('code-mismatch', 'po ' + s.id + ' ' + m.id.slice(0, 8)); save(); return send(res, 409, { error: 'This code does not match the one printed for this message. The sender can see that a wrong code was typed.', typed: m.typed }); }
       m.collected = true; m.collectedAt = Date.now(); audit('collected', 'po ' + s.id + ' ' + m.id.slice(0, 8)); save();
       const snd = db.senders[m.email];
       if (snd && mailOn() && snd.notify !== false) sendMail(snd.email, 'Your SFAX message was collected', 'Your message for ' + m.to + ' was collected by the receiver at post office ' + m.code + '.\n\nSign in to SFAX to see its status.').catch(() => {});
-      return send(res, 200, { ok: true, name: m.name, to: m.to, collectedAt: m.collectedAt });
+      return send(res, 200, { ok: true, name: m.name, to: m.to, collectedAt: m.collectedAt, typed: m.typed });
     }
     const pm = url.match(/^\/api\/inbox\/([\w-]+)\/printed$/);
     if (pm && req.method === 'POST') {                       // the app reports a successful print
