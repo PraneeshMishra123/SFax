@@ -105,6 +105,7 @@ button{font:inherit;cursor:pointer}
   <section id="tOverview"></section>
   <section id="tAccounts" class="hide"></section>
   <section id="tHelp" class="hide"></section>
+  <section id="tPay" class="hide"></section>
   <section id="tSite" class="hide"></section>
   <section id="tEmail" class="hide"></section>
   <section id="tMe" class="hide"></section>
@@ -159,7 +160,7 @@ async function recover(){
 function signOut(){token=null;try{sessionStorage.removeItem("sfax-admin")}catch(e){}$("dash").classList.add("hide");$("auth").classList.remove("hide");$("out").classList.add("hide");show("cLogin");init()}
 
 /* ---------- dashboard ---------- */
-const TABS=[["tOverview","Overview"],["tAccounts","Accounts"],["tHelp","Help requests"],["tSite","Website"],["tEmail","Email"],["tMe","My account"]];
+const TABS=[["tOverview","Overview"],["tAccounts","Accounts"],["tHelp","Help requests"],["tPay","Payments"],["tSite","Website"],["tEmail","Email"],["tMe","My account"]];
 let cur="tOverview";
 async function enter(){
   try{stats=await api("/api/admin/stats")}catch(e){token=null;msg("lErr",e.message);return}
@@ -171,9 +172,10 @@ async function enter(){
 function drawTabs(){
   const t=$("tabs");t.textContent="";
   TABS.forEach(([id,name])=>{const b=el("button",name);b.setAttribute("role","tab");b.id="tb-"+id;b.onclick=()=>open(id);
-    if(id==="tHelp"&&stats.config.helpOpen){b.appendChild(el("span",String(stats.config.helpOpen),"n"))}t.appendChild(b)})}
+    if(id==="tHelp"&&stats.config.helpOpen){b.appendChild(el("span",String(stats.config.helpOpen),"n"))}
+    if(id==="tPay"&&stats.config.payClaimed){b.appendChild(el("span",String(stats.config.payClaimed),"n"))}t.appendChild(b)})}
 function open(id){cur=id;TABS.forEach(([x])=>{$(x).classList.toggle("hide",x!==id);$("tb-"+x).classList.toggle("on",x===id)});
-  ({tOverview:drawOverview,tAccounts:drawAccounts,tHelp:drawHelp,tSite:drawSite,tEmail:drawEmail,tMe:drawMe})[id]()}
+  ({tOverview:drawOverview,tAccounts:drawAccounts,tHelp:drawHelp,tPay:drawPay,tSite:drawSite,tEmail:drawEmail,tMe:drawMe})[id]()}
 function table(head,rows){const w=el("div",null,"wrap"),t=el("table"),h=el("tr");head.forEach(x=>h.appendChild(el("th",x)));t.appendChild(h);
   rows.forEach(r=>{const tr=el("tr");r.forEach(c=>{const td=el("td");if(c instanceof Node)td.appendChild(c);else td.textContent=c==null?"":String(c);tr.appendChild(td)});t.appendChild(tr)});w.appendChild(t);return w}
 const tag=(t,c)=>el("span",t,"tag "+(c||""));
@@ -227,6 +229,23 @@ async function drawHelp(){
   if(!h.length){s.appendChild(el("p","No help requests yet.","hint"));return}
   s.appendChild(table(["When","Who","Contact","Note","Status",""],h.map(x=>{const b=el("button","Mark done","btn sm lt");b.onclick=async()=>{try{await api("/api/admin/help-resolve","POST",{id:x.id});stats=await api("/api/admin/stats");drawTabs();open("tHelp")}catch(e){alert(e.message)}};
     return [fmt(x.at),(x.role==="po"?"Post office ":"Sender ")+x.who,x.contact,x.note,x.open?tag("open","bad"):tag("done","good"),x.open?b:""]})))}
+
+async function drawPay(){
+  const s=$("tPay");s.textContent="";s.appendChild(el("h2","Payments"));
+  let d;try{d=await api("/api/admin/payments")}catch(e){s.appendChild(el("p",e.message,"err"));return}
+  const c=d.config,mode=c.rzp?"Gateway (cards, net banking, wallets, UPI; confirmed automatically)"+(c.upi?" plus direct UPI to "+c.upi:""):c.upi?"Direct UPI to "+c.upi+" (you confirm each payment below)":c.test?"Test mode only (no real money)":"Payments are switched off";
+  s.appendChild(el("p","Price per message: \u20B9"+c.amount+". Mode: "+mode+".","hint"));
+  s.appendChild(el("p","For direct UPI, the sender types the 12-digit UTR from their payment app and the message is sent straight away. Open your bank or UPI app, find that reference number, then press Received. Press Not received if it is missing or the amount is wrong.","hint"));
+  if(!d.rows.length){s.appendChild(el("p","No payments yet.","hint"));return}
+  const refresh=async()=>{stats=await api("/api/admin/stats");drawTabs();open("tPay")};
+  s.appendChild(table(["When","Sender","Amount","How","Reference","Status","Message sent",""],d.rows.map(x=>{
+    const w=el("span");
+    if(x.method==="upi"&&(x.status==="claimed"||x.status==="rejected")){
+      const ok=el("button","Received","btn sm lt"),no=el("button","Not received","btn sm lt");
+      ok.onclick=async()=>{try{await api("/api/admin/payment-review","POST",{id:x.id,ok:true});refresh()}catch(e){alert(e.message)}};
+      no.onclick=async()=>{try{await api("/api/admin/payment-review","POST",{id:x.id,ok:false});refresh()}catch(e){alert(e.message)}};
+      if(x.status==="claimed")w.appendChild(ok);if(x.status==="claimed")w.appendChild(no);else w.appendChild(ok)}
+    return [fmt(x.paidAt||x.at),x.email,"\u20B9"+x.amount,x.method==="razorpay"?"Gateway":x.method==="upi"?"UPI":"Test",x.txn||"",tag(x.status==="claimed"?"to check":x.status,x.status==="paid"?"good":x.status==="rejected"?"bad":""),x.used?"Yes":"No",w]})))}
 
 async function drawSite(){
   const s=$("tSite");s.textContent="";s.appendChild(el("h2","Website controls"));

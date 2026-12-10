@@ -37,8 +37,18 @@ const makeUser = (pw) => { const salt = crypto.randomBytes(16).toString('hex'); 
 const checkPw = (u, pw) => u && crypto.timingSafeEqual(Buffer.from(u.hash, 'hex'), Buffer.from(hash(pw, u.salt), 'hex'));
 const newSession = (role, id, ttl) => { const p = Buffer.from(JSON.stringify({ role, id, iat: Date.now(), exp: Date.now() + (ttl || 7 * 864e5) })).toString('base64url'); return p + '.' + sign(p); };
 
+// ---- payment (shown after "Seal & send") ----
+// PRICE_INR: price of one message. UPI_ID: your UPI address for the scan-to-pay QR (money goes straight to you; the sender types the UPI reference, you confirm it in /admin).
+// RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET: optional gateway for cards, net banking, wallets and UPI with automatic confirmation.
+// PAYMENT_TEST=1: shows a "Simulate successful payment" button for trying the screen. Never leave it on for real use.
+const PRICE_INR = Math.max(1, Math.min(5000, Number(process.env.PRICE_INR || 20))), UPI_ID = /^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9]{2,40}$/.test(process.env.UPI_ID || '') ? process.env.UPI_ID : '',
+  UPI_NAME = String(process.env.UPI_NAME || process.env.ORG_NAME || 'SFAX').replace(/[^\w .&-]/g, '').slice(0, 40) || 'SFAX',
+  RZP_ID = process.env.RAZORPAY_KEY_ID || '', RZP_SECRET = process.env.RAZORPAY_KEY_SECRET || '', RZP_ON = !!(RZP_ID && RZP_SECRET), PAY_TEST = process.env.PAYMENT_TEST === '1',
+  PAY_ON = !!(UPI_ID || RZP_ON || PAY_TEST);
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'" + (RZP_ON ? ' https://checkout.razorpay.com' : '') + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:" + (RZP_ON ? ' https://*.razorpay.com' : '')
+  + "; connect-src 'self' https://api.postalpincode.in" + (RZP_ON ? ' https://api.razorpay.com https://lumberjack.razorpay.com' : '') + (RZP_ON ? '; frame-src https://api.razorpay.com https://checkout.razorpay.com' : '') + "; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 const SEC = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Strict-Transport-Security': 'max-age=15552000',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.postalpincode.in; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" };
+  'Content-Security-Policy': CSP };
 const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(obj)); };
 
 // ---- safety helpers: rate limiting, audit log (no message content), email ----
@@ -76,7 +86,7 @@ function purge() {
     const gone = m.printed ? now - (m.printedAt || m.at) >= RETAIN_PRINTED_DAYS * 864e5 : now - m.at >= EXPIRE_UNPRINTED_DAYS * 864e5;
     if (gone) db.history.push(histStub(m, m.printed ? 'deleted' : 'expired')); else keep.push(m);
   }
-  db.messages = keep; db.history = db.history.filter(h => now - h.at < HISTORY_DAYS * 864e5);
+  db.messages = keep; if (db.payments) for (const [k, x] of Object.entries(db.payments)) if (now - x.at > (x.status === 'created' ? 2 : 400) * 864e5) delete db.payments[k]; db.history = db.history.filter(h => now - h.at < HISTORY_DAYS * 864e5);
   if (db.messages.length !== before || db.history.length !== hb) { if (db.messages.length !== before) audit('purge', (before - db.messages.length) + ' old messages deleted'); save(); }
 }
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return y.length > 0 && x.length === y.length && crypto.timingSafeEqual(x, y); };
@@ -191,7 +201,8 @@ const server = http.createServer(async (req, res) => {
     // ---- site info, password reset, admin ----
     if (url === '/api/site-info' && req.method === 'GET')
       return send(res, 200, { org: siteVal('org'), email: siteVal('email'), phone: siteVal('phone'), address: siteVal('address'), about: siteVal('about'), hours: siteVal('hours'), mail: mailOn(), google: googleOn(), pincodes: PINS.ready(),
-        banner: (db.site || {}).banner || '', maintenance: !!(db.site || {}).maintenance });
+        banner: (db.site || {}).banner || '', maintenance: !!(db.site || {}).maintenance,
+        pay: PAY_ON ? { amount: PRICE_INR, upi: !!UPI_ID, rzp: RZP_ON, test: PAY_TEST } : null });
     if (url === '/api/help' && req.method === 'POST') {      // a person who cannot use the emailed code asks the admin for help
       const role = b.role === 'po' ? 'po' : 'sender', who = String(b.id || '').trim().slice(0, 120), note = String(b.note || '').trim().slice(0, 600), contact = String(b.contact || '').trim().slice(0, 120);
       if (limited('help-ip:' + ipOf(req), 5, 3600e3) || limited('help-id:' + role + who, 3, 3600e3)) return send(res, 429, { error: 'Too many requests. Please wait a while and try again.' });
@@ -387,7 +398,7 @@ const server = http.createServer(async (req, res) => {
           totals: { messages: ms.length, waiting: ms.filter(waiting).length, sealed: ms.filter(m => !m.printed && !waiting(m)).length, printed: ms.filter(m => m.printed).length, collected: ms.filter(m => m.collected).length },
           postOffices: Object.values(db.postoffices).map(p => ({ code: p.code, appKey: !!p.publicKey, email: !!p.email, toPrint: ms.filter(m => m.code === p.code && !m.printed).length, waiting: ms.filter(m => m.code === p.code && waiting(m)).length, printed: ms.filter(m => m.code === p.code && m.printed).length })),
           audit: (db.audit || []).slice(-50).reverse(),
-          config: { mail: mailOn(), google: googleOn(), pincodes: PINS.count(), places: PINS.placeCount(), mailState, helpOpen: (db.help || []).filter(h => h.open).length, adminEmail: db.admin ? db.admin.email : '', via: tokenOk(req) ? 'token' : 'login', relay: !!RELAY, minApp: MIN_APP, downloadLink: !!APP_URL, retainPrintedDays: RETAIN_PRINTED_DAYS, expireUnprintedDays: EXPIRE_UNPRINTED_DAYS },
+          config: { pay: PAY_ON ? (RZP_ON ? 'gateway' : UPI_ID ? 'upi' : 'test') : 'off', payClaimed: Object.values(db.payments || {}).filter(x => x.status === 'claimed').length, mail: mailOn(), google: googleOn(), pincodes: PINS.count(), places: PINS.placeCount(), mailState, helpOpen: (db.help || []).filter(h => h.open).length, adminEmail: db.admin ? db.admin.email : '', via: tokenOk(req) ? 'token' : 'login', relay: !!RELAY, minApp: MIN_APP, downloadLink: !!APP_URL, retainPrintedDays: RETAIN_PRINTED_DAYS, expireUnprintedDays: EXPIRE_UNPRINTED_DAYS },
           uptimeSeconds: Math.round(process.uptime()) });
       }
       if (url === '/api/admin/backup' && req.method === 'GET') {      // full copy of the database (contains password hashes and locked keys: keep it private)
@@ -435,6 +446,13 @@ const server = http.createServer(async (req, res) => {
         if (role === 'po') { delete db.postoffices[acct.code]; db.messages = db.messages.filter(m => m.code !== acct.code); audit('admin-delete', 'po ' + acct.code); }
         else { delete db.senders[acct.email]; db.messages = db.messages.filter(m => m.email !== acct.email); audit('admin-delete', mask(acct.email)); }
         save(); return send(res, 200, { ok: true });
+      }
+      if (url === '/api/admin/payments' && req.method === 'GET')    // newest first; "claimed" = sender typed a UPI reference, check it in your bank/UPI app
+        return send(res, 200, { config: { amount: PRICE_INR, upi: UPI_ID, rzp: RZP_ON, test: PAY_TEST }, rows: Object.values(db.payments || {}).filter(x => x.status !== 'created').sort((a, c) => c.at - a.at).slice(0, 200).map(x => ({ id: x.id, ref: x.ref, email: x.email, amount: x.amount, status: x.status, method: x.method, txn: x.txn, at: x.at, paidAt: x.paidAt || null, used: !!x.used })) });
+      if (url === '/api/admin/payment-review' && req.method === 'POST') {   // mark a UPI payment as received (verified) or not received (rejected)
+        const x = (db.payments || {})[String(b.id || '')]; if (!x || x.status === 'created') return send(res, 404, { error: 'Not found.' });
+        if (x.method === 'razorpay') return send(res, 400, { error: 'Gateway payments are already verified automatically.' });
+        x.status = b.ok ? 'paid' : 'rejected'; x.reviewedAt = Date.now(); audit('admin-payment-' + x.status, x.ref); save(); return send(res, 200, { ok: true });
       }
       if (url === '/api/admin/help' && req.method === 'GET') return send(res, 200, (db.help || []).slice().reverse());
       if (url === '/api/admin/help-resolve' && req.method === 'POST') { const h = (db.help || []).find(x => x.id === b.id); if (!h) return send(res, 404, { error: 'Not found.' }); h.open = false; save(); return send(res, 200, { ok: true }); }
@@ -500,6 +518,48 @@ const server = http.createServer(async (req, res) => {
       if (!u || !checkPw(u, String(b.password || ''))) { audit('login-failed', mask(email)); return send(res, 401, { error: 'Wrong email or password. If you forgot it, use "Forgot password".' }); }
       return userLogin(req, res, 'sender', email, u);
     }
+    // ---- payment: asked after "Seal & send", before the message is accepted ----
+    if (url === '/api/pay/start' && req.method === 'POST') {
+      const s = auth(req, 'sender'); if (!s) return send(res, 401, { error: 'Please login again.' });
+      if (!PAY_ON) return send(res, 400, { error: 'Payments are not switched on.' });
+      if (limited('paystart:' + s.id, 20, 600e3)) return send(res, 429, { error: 'Too many payment attempts. Please wait a few minutes.' });
+      const P = db.payments = db.payments || {}, id = crypto.randomBytes(9).toString('hex'), ref = 'SF' + id.slice(0, 8).toUpperCase();
+      const rec = { id, email: s.id, amount: PRICE_INR, ref, status: 'created', at: Date.now() };
+      let rzp = null;
+      if (RZP_ON) {
+        try {
+          const r = await fetch('https://api.razorpay.com/v1/orders', { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(RZP_ID + ':' + RZP_SECRET).toString('base64'), 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: PRICE_INR * 100, currency: 'INR', receipt: ref }) });
+          const j = await r.json().catch(() => ({})); if (!r.ok || !j.id) throw new Error('order');
+          rec.orderId = j.id; rzp = { keyId: RZP_ID, orderId: j.id };
+        } catch (e) { audit('payment-gateway-error', ''); if (!UPI_ID && !PAY_TEST) return send(res, 502, { error: 'The payment service is not reachable right now. Please try again in a minute.' }); }
+      }
+      P[id] = rec; save();
+      const upiUrl = UPI_ID ? 'upi://pay?pa=' + encodeURIComponent(UPI_ID) + '&pn=' + encodeURIComponent(UPI_NAME) + '&am=' + PRICE_INR.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('SFAX ' + ref) : '';
+      return send(res, 200, { payId: id, amount: PRICE_INR, ref, upiUrl, rzp, test: PAY_TEST });
+    }
+    if (url === '/api/pay/confirm' && req.method === 'POST') {
+      const s = auth(req, 'sender'); if (!s) return send(res, 401, { error: 'Please login again.' });
+      if (limited('payconf:' + s.id, 30, 600e3)) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.' });
+      const P = db.payments || {}, rec = P[String(b.payId || '')];
+      if (!rec || rec.email !== s.id) return send(res, 404, { error: 'This payment was not found. Please start again.' });
+      if (rec.used) return send(res, 409, { error: 'This payment was already used for a message.' });
+      if (rec.status === 'paid' || rec.status === 'claimed') return send(res, 200, { ok: true, status: rec.status });
+      const m = String(b.method || '');
+      if (m === 'razorpay' && RZP_ON && rec.orderId) {
+        const pid = String(b.razorpay_payment_id || ''), sig = String(b.razorpay_signature || ''), want = crypto.createHmac('sha256', RZP_SECRET).update(rec.orderId + '|' + pid).digest('hex');
+        if (!pid || sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) { audit('payment-bad-signature', mask(s.id)); return send(res, 400, { error: 'The payment could not be verified. If money was deducted it will be refunded; please try again.' }); }
+        rec.status = 'paid'; rec.method = 'razorpay'; rec.txn = pid.slice(0, 40);
+      } else if (m === 'upi' && UPI_ID) {
+        const utr = String(b.utr || '').replace(/\s/g, '');
+        if (!/^[0-9]{12}$/.test(utr)) return send(res, 400, { error: 'Enter the 12-digit UPI reference number (UTR) shown in your payment app.' });
+        if (Object.values(P).some(x => x.txn === utr && x.id !== rec.id)) return send(res, 409, { error: 'That reference number was already used.' });
+        rec.status = 'claimed'; rec.method = 'upi'; rec.txn = utr;
+      } else if (m === 'test' && PAY_TEST) {
+        rec.status = 'paid'; rec.method = 'test'; rec.txn = 'TEST';
+      } else return send(res, 400, { error: 'That payment method is not available.' });
+      rec.paidAt = Date.now(); audit('payment-' + rec.status, mask(s.id) + ' ' + rec.method + ' ' + rec.ref); save();
+      return send(res, 200, { ok: true, status: rec.status });
+    }
     if (url === '/api/messages' && req.method === 'POST') {
       const s = auth(req, 'sender'); if (!s) return send(res, 401, { error: 'Please login again.' });
       // The server never sees the message, addresses or emails: they arrive already encrypted (b.enc).
@@ -514,6 +574,12 @@ const server = http.createServer(async (req, res) => {
       if (!po) return send(res, 404, { error: 'No post office is registered with PIN ' + code + '.' });
       const rid = String(b.rid || '').slice(0, 64);           // same request sent twice (double click, retry): only one message is kept
       const dup = rid && db.messages.find(x => x.email === u.email && x.rid === rid); if (dup) return send(res, 200, { ok: true, duplicate: true, id: dup.id });
+      let pay = null;                                          // payment must be done first (when payments are on)
+      if (PAY_ON) {
+        pay = (db.payments || {})[String(b.payId || '')];
+        if (!pay || pay.email !== s.id || (pay.status !== 'paid' && pay.status !== 'claimed')) return send(res, 402, { error: 'Payment is needed before the message can be sent.' });
+        if (pay.used) return send(res, 409, { error: 'This payment was already used for another message. Please pay again.' });
+      }
       let stored;
       if (enc.wk) {                                          // post office key exists: sealed straight to it
         if (!po.publicKey) return send(res, 409, { error: 'That post office key is not ready yet. Please try again.' });
@@ -523,6 +589,7 @@ const server = http.createServer(async (req, res) => {
         stored = { v: 1, iv: enc.iv, ct: enc.ct, rk: { epk: enc.rk.epk, iv: enc.rk.iv, ct: enc.rk.ct } };
       }
       const rec = { id: crypto.randomUUID(), name: u.name, email: u.email, mode: 'po', code, to, enc: stored, rid: rid || undefined, at: Date.now(), printed: false };
+      if (pay) { pay.used = rec.id; pay.usedAt = Date.now(); }
       audit('message-sent', mask(u.email) + ' to ' + code);
       if (stored.rk && po.publicKey) rewrap(po, rec);
       db.messages.push(rec);
